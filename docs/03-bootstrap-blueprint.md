@@ -1,28 +1,28 @@
 # 03. 新电脑同步与复刻方案描述与执行蓝图（AI Agent Runbook）
 
-本文档是面向新电脑上 AI Agent 的端到端执行手册。核心原则：**凡能由 Agent 通过 CLI 和脚本自动完成的步骤，全部自动执行并验证；仅在账号登录、OAuth 授权与桌面 GUI 点选这 2 个闸门暂停请求人类操作。**
+本文档是面向新电脑上 AI Agent 的端到端执行手册。核心原则：**每台电脑的本机真实运行文件是该机的唯一真源，本仓库通过反向硬链与之实时同步并承担 Git 备份；除账号登录与桌面 GUI 点选外，全部步骤由 Agent 自动执行并验证。**
 
 ---
 
 ## 执行前硬规则
 
-1. **先切机器专属分支，保护 `main` 基线**：主工作机的整套配置位于 `main` 分支。新电脑克隆仓库后，必须先从 `main` 切出新分支（命名规范：`machine/<hostname>`，例如 `machine/macbook-pro` 或 `machine/work-pc`），容许多机器环境差异与并行实验迭代。
-2. **唯一真源建链，不做副本复制**：统一使用 `scripts/sync-workflow-repo.mjs link` 建立 Symlink / NTFS HardLink / Junction，保证本机真实调用文件与仓库保持实时同步。
-3. **备份优先**：`link` 在替换任何已有目标文件前自动备份至 `~/.agents/backups/`，禁止手工删除用户原有配置。
-4. **Hook 绑定顺序**：若当前正通过已加载旧 Hook 的 Agent 执行复刻，先执行 `link --skip-hooks`，最后再把 `hooks.json` 链接到位（或提示用户在交互终端运行一次 `link --only-hooks`）。
+1. **先切机器专属分支，保护 `main` 基线**：主工作机备份位于 `main` 分支。新电脑克隆仓库后，必须先从 `main` 切出新分支（`machine/<hostname>`），容许多机器环境差异与并行实验迭代。
+2. **仓库与用户目录保持同盘**：Windows 建议克隆到 `C:\Agent-Workflow-Setup`（与 `C:\Users\<user>` 同在 C 盘），macOS/Linux 建议克隆到 `~/Agent-Workflow-Setup`，确保免管理员权限建立同盘 HardLink。
+3. **备份优先**：`bootstrap` 落盘到本机真实路径前会自动备份已有文件到 `~/.agents/backups/`，禁止手工删除用户原有配置。
+4. **Hook 写入顺序**：若当前正通过已加载旧 Hook 的 Agent 执行复刻，先运行 `bootstrap --skip-hooks`，最后再落盘 `hooks.json`（或由用户在交互终端运行一次 `bootstrap --only-hooks`）。
 5. **跨平台命令纪律**：Windows PowerShell 5.1 禁止使用 `&&`/`||` 链式语法，统一使用 `;` 并检查 `$LASTEXITCODE`。
 
 ---
 
 ## Phase 0：克隆与切出机器专属分支（Agent 自动执行）
 
-1. 克隆仓库到固定同盘路径（Windows 建议 `C:\Agent-Workflow-Setup`，确保与 `C:\Users\<user>` 同在 C 盘以支持免管理员 NTFS HardLink；macOS/Linux 建议 `~/Agent-Workflow-Setup`）：
+1. 克隆仓库到与用户目录相同的磁盘分区：
    ```bash
    git clone https://github.com/Ryan-HJLiu/Agent-Workflow-Setup.git
    ```
-2. 切出本机专属分支并运行初始探测：
+2. 预演初始化并探测当前环境缺失项：
    ```bash
-   node scripts/sync-workflow-repo.mjs link --branch machine/<hostname> --dry-run
+   node scripts/sync-workflow-repo.mjs bootstrap --branch machine/<hostname> --dry-run
    node scripts/sync-workflow-repo.mjs verify --json
    ```
 
@@ -32,7 +32,7 @@
 
 对照 [docs/04-new-machine-checklist.md](./04-new-machine-checklist.md)：
 
-1. **Agent 自动安装缺失 CLI**：在 Windows 优先用 `winget`，macOS 用 `brew` 安装缺失的 `node`（≥20）、`git`、`gh`、`agy`、`codex`；检查 Paseo Desktop 与 Magpie 安装状态。
+1. **Agent 自动安装缺失 CLI**：Windows 优先用 `winget`，macOS 用 `brew` 安装缺失的 `node`（≥20）、`git`、`gh`、`agy`、`codex`；检查 Paseo Desktop 与 Magpie 安装状态。
 2. **【人类闸门 A：账号登录】**
    - 仅列出尚未登录的工具，请用户完成一次交互登录：
      - `gh auth login`
@@ -50,59 +50,60 @@
 
 ---
 
-## Phase 3：一键建立唯一真源实时链接（Agent 自动执行）
+## Phase 3：落盘到本机真实路径并建立反向硬链（Agent 自动执行）
 
-1. 预演检查将建立的全部链接与目标分支：
+1. 执行初始化落盘与反向绑定（将仓库文件写入本机真实路径后，立即把仓库文件反向硬链指向这些本机真实文件）：
    ```bash
-   node scripts/sync-workflow-repo.mjs link --branch machine/<hostname> --dry-run
+   node scripts/sync-workflow-repo.mjs bootstrap --branch machine/<hostname>
    ```
-2. 执行建链（自动备份已有文件，建立文件 Symlink/HardLink 与技能目录 Junction/Symlink）：
-   ```bash
-   node scripts/sync-workflow-repo.mjs link --branch machine/<hostname>
-   ```
-3. 核验实时链接状态：
+2. 核验实时镜像状态：
    ```bash
    node scripts/sync-workflow-repo.mjs status
    ```
-   确认指令、脚本、Hooks 与自建技能均显示 `LINKED`。
+   确认全部 12 组文件显示 `LINKED`。
 
 ---
 
-## Phase 4：桌面端 GUI 绑定（【人类闸门 B】）
+## Phase 4：桌面端 GUI 初始化（【人类闸门 B】）
 
-Agent 在此暂停，向用户输出以下精确点选清单：
+Agent 在此暂停，向用户输出以下精确检查表：
 
 1. **Paseo Desktop（`Settings -> Host -> Agent profiles`）**：
    - 对照 [profiles/paseo-profiles.json](../profiles/paseo-profiles.json) 创建 5 个 Profile：`pstack-codex-sol`、`pstack-codex-astra`、`pstack-claude-opus`、`pstack-gemini-neon`、`pstack-ui-verify`。
 2. **Magpie Desktop**：
-   - **资源库 / 指令**：点击「默认」→「保存在一个文件里…」，直接选择本仓库的 `instructions/shared.md`，保存并开启各 Agent 开关（Magpie 会把共享指令写入已链接到本仓库的 `GEMINI.md` / `AGENTS.md` 标记区块）。
+   - **资源库 / 指令**：打开「默认」确认内容已与 `~/.config/magpie/library/instructions.md` 一致，开启 Codex、Antigravity、Cursor、OpenCode、Pi、omp 开关。
    - **资源库 / 技能**：
      - 确认高级设置：`Skill 路由 = 开`、`启用方式 = 符号链接`、`存放位置 = 各 Agent 自己的目录`、`同名冲突 = 每次询问`。
-     - 从本仓库目录链接导入 `skills/clean-slop`、`skills/evaluate-oss`（**不要点击「交给 magpie 管理」将其移走**，保持唯一真源留在仓库中）。
+     - 确认 `clean-slop`、`evaluate-oss` 已在 Magpie 技能库并勾选目标 Agent。
      - 按 [skills/external-skills.json](../skills/external-skills.json) 导入外部公开技能（Matt Pocock 套件、`agent-ready-codebase`），仅向 Antigravity 勾选高频通用子集。
-     - 对底部 6 个 `paseo*` 冲突项点击「保留 Agent 自己的」。
+     - 对底部 6 个 `paseo*` 冲突项点击「保留 Agent 自己的」，不移入 Magpie 托管。
    - **资源库 / MCP**：开启 `magpie-artifacts` 与 `magpie-memory`。
 
 ---
 
-## Phase 5：端到端自动验收与提交本机分支（Agent 自动执行）
+## Phase 5：重附着硬链、全量验收与推送本机分支（Agent 自动执行）
 
-1. 重启 Antigravity 与 Codex 会话以加载链接后的配置。
-2. 再次运行链接健康检查（验证 Magpie 写入标记区块后未打断单文件 HardLink；若被打断自动 `link` 修复）与全量验收：
+1. Magpie 初始化保存后，执行一次 `bind` 确保全部 12 组仓库文件均紧贴本机最新 inode，再跑全量验收：
    ```bash
-   node scripts/sync-workflow-repo.mjs status
+   node scripts/sync-workflow-repo.mjs bind
    node scripts/sync-workflow-repo.mjs verify
    ```
-3. 若本机在新分支上有差异化改动，先确认 `verify --repo-only` 安全脱敏扫描为 PASS，再提交并推送到远端新分支：
+2. 重启 Antigravity 与 Codex 会话使配置生效。
+3. 确认 `verify --repo-only` 脱敏扫描为 PASS，将本机差异化配置提交并推送到专属分支：
    ```bash
    git push -u origin machine/<hostname>
    ```
 
 ---
 
-## 日常迭代与多分支回流工作流
+## 日常更新与多分支协作（主机 `main` 与新机 `machine/<hostname>` 一致）
 
-- **在主工作机（`main` 分支）改动配置**：由于文件已直链，改完后直接跑 `node scripts/sync-workflow-repo.mjs status` 与 `verify --repo-only`，核对 `git diff` 无敏感信息后提交推送。
-- **在其他机器（`machine/<hostname>` 分支）做新实验/适配**：
-  - 吸收主线更新：`git fetch origin; git rebase origin/main`（或 `git merge origin/main`），之后跑一次 `status` 确认链接未断。
-  - 将成熟改进回流主线：在 GitHub 上从 `machine/<hostname>` 向 `main` 发起 PR（或 `git cherry-pick` 指定 commit 到 `main`）。
+1. **直接修改本机真实运行文件**（或在 Magpie 界面修改共享指令/技能），不直接把仓库目录当作运行时路径。
+2. 准备备份到远端时，在仓库目录运行：
+   ```bash
+   node scripts/sync-workflow-repo.mjs bind
+   node scripts/sync-workflow-repo.mjs verify --repo-only
+   git diff --stat
+   ```
+3. 确认无敏感信息后提交并推送至对应分支（主机推 `main` 或 PR 合入 `main`；其他机器推 `machine/<hostname>`）。
+4. 跨机同步演进：其他机器拉取主线更新后，若需要用主线更新本机真实文件，先 `git merge origin/main` 再按需执行 `bootstrap`（自动备份旧本机文件并重新 `bind`）；成熟的新机改动经 GitHub PR 回流 `main`。

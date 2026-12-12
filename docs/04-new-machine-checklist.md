@@ -43,12 +43,12 @@
 ## 4. Magpie 资源库配置清单
 
 ### 4.1 共享指令（`资源库 / 指令`）
-- 绑定本仓库的 `instructions/shared.md`（或粘入其内容），开启目标 Agent 开关（Codex、Antigravity、Cursor、OpenCode、Pi、omp）。
+- Magpie 将共享指令保存在本机真实路径 `~/.config/magpie/library/instructions.md`（由 `bootstrap` 预填并反向硬链到仓库 `instructions/shared.md`），只需在 Magpie 中开启目标 Agent 开关（Codex、Antigravity、Cursor、OpenCode、Pi、omp）。
 - 确认各 Agent 自有内容区未被覆盖：`GEMINI.md` 保留主控协议，`~/.codex/AGENTS.md` 保留 `pstack` 模型表。
 
 ### 4.2 技能库（`资源库 / 技能`）
 - **高级选项**：`Skill 路由 = 开`、`启用方式 = 符号链接`、`存放位置 = 各 Agent 自己的目录`、`AGENT 自带同名技能时 = 每次询问`、`自动更新 = 开`。
-- **仓库自带通用技能**：从仓库目录链接导入 `skills/clean-slop`、`skills/evaluate-oss`（不要点击「交给 magpie 管理」移走源文件），启用给 `Antigravity`、`Codex`、`Cursor`、`Pi`。
+- **仓库自带通用技能**：由 Magpie 正常托管于本机 `~/.config/magpie/library/skills/`（`clean-slop`、`evaluate-oss`），仓库侧通过 `bind` 反向硬链镜像备份；启用给 `Antigravity`、`Codex`、`Cursor`、`Pi`。
 - **外部公开技能**（详见 [skills/external-skills.json](../skills/external-skills.json)）：
   - Matt Pocock 套件：`grill-me`、`grill-with-docs`、`grilling`、`domain-modeling`、`codebase-design`、`to-spec`、`to-tickets`、`handoff`、`setup-matt-pocock-skills`。
   - `agent-ready-codebase`。
@@ -61,8 +61,8 @@
 
 全部通过即表示新电脑复刻完成：
 
-- [ ] `node scripts/sync-workflow-repo.mjs status` 显示所有托管文件为 `LINKED`（实时唯一真源）
-- [ ] `node scripts/sync-workflow-repo.mjs verify` 返回无 FAIL 项
+- [ ] `node scripts/sync-workflow-repo.mjs status` 显示全部 12 组文件均为 `LINKED`（仓库反向硬链至本机真实唯一真源）
+- [ ] `node scripts/sync-workflow-repo.mjs verify` 返回无 FAIL、无 WARN 项
 - [ ] 当前仓库位于本机专属分支（主工作机为 `main`，其他新电脑为 `machine/<hostname>`）
 - [ ] `gh auth status` 显示已登录 GitHub
 - [ ] `~/.agents/scripts/agent-guard-hook.mjs` 与 `workflow-retro.mjs` 存在，且 AGY 与 Codex 的 `hooks.json` 均已指向它们

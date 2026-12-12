@@ -1,63 +1,56 @@
 # Agent-Workflow-Setup
 
-面向 AI Agent 的跨模型开发工作流**唯一真源（Single Source of Truth）**与新电脑自动复刻蓝图。
+面向 AI Agent 的跨模型开发工作流**实时镜像备份仓**与新电脑自动复刻蓝图。
 
-本仓库记录了一套基于 **Google Antigravity (AGY) 主控编排 + Matt Pocock 上游对齐 + pstack / Paseo 跨模型交付 + Magpie 共享资产底座 + 确定性安全/Lint Hooks** 的完整本地工程配置。仓库文件直接通过 **Symlink / NTFS HardLink / NTFS Junction** 实时绑定到本机真实调用路径，消除副本错位；同时通过 **`main`（主工作机基线）+ 其他机器独立分支（`machine/<hostname>`）** 容许多机器差异与持续迭代。
+本仓库记录了一套基于 **Google Antigravity (AGY) 主控编排 + Matt Pocock 上游对齐 + pstack / Paseo 跨模型交付 + Magpie 共享资产底座 + 确定性安全/Lint Hooks** 的完整本地工程配置。
+
+## 核心设计思想
+
+- **本机真实运行文件为唯一真源（Host-Primary）**：Antigravity、Codex、Claude、Paseo、Magpie 始终读取各自原生路径下的真实文件，不改动软件原生习惯。
+- **仓库文件反向硬链映射，实时零错位**：本仓库目录平时不被任何运行时直接调用；仓库内全部托管文件通过硬链接（同一 inode）指向本机真实运行文件（包括 Magpie 技能库中的 `clean-slop`、`evaluate-oss` 与 `instructions.md`，以及双端 `hooks.json`）。修改本机真实文件后，仓库实时同步，直接 `git diff` 即可提交备份到远端。
+- **主机 `main` + 其他机器独立分支**：本机配置归属 `main` 分支；其他电脑切出 `machine/<hostname>` 新分支，容许多机器环境差异与并行实验迭代。
+
+```mermaid
+flowchart LR
+  Host["本机真实运行文件<br/>(唯一真源：GEMINI.md / AGENTS.md /<br/>Magpie library / hooks.json / scripts)"] <-->|同 inode 硬链实时镜像| Repo["本地备份仓<br/>Agent-Workflow-Setup<br/>(平时不被运行时调用)"]
+  Repo -->|main / machine/host 分支| Remote["GitHub 远端备份<br/>Agent-Workflow-Setup"]
+```
 
 ## 新电脑快速开始（交给 AI Agent 执行）
 
-在新电脑上安装任意支持读写文件与执行终端命令的基础 Agent（如 Antigravity CLI 或 Codex CLI）并克隆本仓库后，直接向 Agent 发送以下指令：
+在新电脑上安装任意支持读写文件与执行终端命令的基础 Agent（如 Antigravity CLI 或 Codex CLI）并克隆本仓库到与用户目录同盘的位置（如 Windows 的 `C:\Agent-Workflow-Setup`、macOS/Linux 的 `~/Agent-Workflow-Setup`），直接向 Agent 发送以下指令：
 
-> 请读取本仓库的 `AGENTS.md` 与 `docs/03-bootstrap-blueprint.md`，从 `main` 切出以本机主机名命名的新分支（`machine/<hostname>`），按照执行蓝图自动帮我将整套工作流配置以软链/硬链唯一真源方式复刻到本机。能够通过命令行与 `scripts/sync-workflow-repo.mjs` 自动完成的步骤直接执行，仅在需要我本人登录账号或在 Paseo / Magpie 界面点击确认的节点暂停并给出明确指令，最后运行 `verify` 输出实测验收结果。
-
-## 多机器分支协作模型
-
-```mermaid
-gitGraph
-  commit id: "main: 主机基线"
-  branch machine/macbook
-  checkout machine/macbook
-  commit id: "新机路径与实验微调"
-  checkout main
-  commit id: "主机演进工作流"
-  checkout machine/macbook
-  merge main id: "吸收主线更新"
-  checkout main
-  merge machine/macbook id: "成熟改动回流(PR)"
-```
-
-- **`main` 分支**：当前主工作机的整套工作流与底层配置基线。
-- **其他机器分支（`machine/<hostname>` / `exp/<topic>`）**：另一台电脑上的个性化改动与新实验默认落在独立分支，不直接覆盖 `main`，成熟后再经 PR 合并回 `main`。
+> 请读取本仓库的 `AGENTS.md` 与 `docs/03-bootstrap-blueprint.md`，从 `main` 切出以本机主机名命名的新分支（`machine/<hostname>`），按照执行蓝图自动将工作流落盘到本机真实路径并把仓库文件反向硬链到本机真实文件。能够通过命令行与 `scripts/sync-workflow-repo.mjs` 自动完成的步骤直接执行，仅在需要我本人登录账号或在 Paseo / Magpie 界面点击确认的节点暂停并给出明确指令，最后运行 `verify` 输出实测验收结果。
 
 ## 仓库结构
 
 | 路径 | 用途 |
 | :--- | :--- |
-| [AGENTS.md](./AGENTS.md) | 本仓库的 Agent 操作守则、唯一真源规范、分支策略与安全红线 |
+| [AGENTS.md](./AGENTS.md) | 仓库级 Agent 操作守则、Host-Primary 映射原则、分支策略与脱敏红线 |
 | [docs/01-workflow-and-stack.md](./docs/01-workflow-and-stack.md) | 四阶段多模型工作流、软件栈、插件、MCP 与 Hooks 全貌描述 |
-| [docs/02-config-and-asset-inventory.md](./docs/02-config-and-asset-inventory.md) | 唯一真源链接机制（Symlink/HardLink/Junction）与资产四分类归属 |
-| [docs/03-bootstrap-blueprint.md](./docs/03-bootstrap-blueprint.md) | 面向 AI Agent 的新电脑切分支 + 建链 + 自动验收执行蓝图 |
+| [docs/02-config-and-asset-inventory.md](./docs/02-config-and-asset-inventory.md) | Host-Primary 反向硬链映射表（12 组同 inode 文件）与资产四分类归属 |
+| [docs/03-bootstrap-blueprint.md](./docs/03-bootstrap-blueprint.md) | 面向 AI Agent 的新电脑切分支 + 落盘 + 反向绑定自动复刻蓝图 |
 | [docs/04-new-machine-checklist.md](./docs/04-new-machine-checklist.md) | 软件安装命令、插件清单、Paseo Profile 参数表、Magpie 设置与验收项 |
-| [instructions/](./instructions/) | 唯一真源指令文件：`shared.md`、`GEMINI.md`、`codex-AGENTS.md`、`CLAUDE.md` |
-| [skills/](./skills/) | 自建通用技能唯一真源（`clean-slop`、`evaluate-oss`）与外部公开技能清单 |
-| [guard-scripts/](./guard-scripts/) | 确定性守卫脚本 `agent-guard-hook.mjs` 与复盘聚合脚本 `workflow-retro.mjs` |
-| [hooks/](./hooks/) | Antigravity 与 Codex 的 `hooks.json` 配置 |
+| [instructions/](./instructions/) | 映射自本机真实指令文件：`shared.md`、`GEMINI.md`、`codex-AGENTS.md`、`CLAUDE.md` |
+| [skills/](./skills/) | 映射自本机 Magpie 技能库的 `clean-slop`、`evaluate-oss` 及外部公开技能清单 |
+| [guard-scripts/](./guard-scripts/) | 映射自 `~/.agents/scripts/` 的 `agent-guard-hook.mjs` 与 `workflow-retro.mjs` |
+| [hooks/](./hooks/) | 映射自 `~/.gemini/config/hooks.json` 与 `~/.codex/hooks.json` |
 | [profiles/paseo-profiles.json](./profiles/paseo-profiles.json) | Paseo 5 个 `pstack-*` 模型角色 Profile 精确定义 |
-| [scripts/sync-workflow-repo.mjs](./scripts/sync-workflow-repo.mjs) | 零依赖收编（`adopt`）、建链（`link`）、链接体检（`status`）与验收（`verify`）脚本 |
+| [scripts/sync-workflow-repo.mjs](./scripts/sync-workflow-repo.mjs) | 零依赖反向绑定（`bind`）、新机落盘初始化（`bootstrap`）、状态体检（`status`）与验收（`verify`）脚本 |
 
 ## 常用维护命令（供 Agent 或终端执行）
 
 ```bash
-# 1. 检查全部本机文件是否仍实时指向本仓库同一真源（检测 inode / symlink 断链）
+# 1. 将仓库文件反向硬链到本机真实文件（不修改本机文件；也可重连被原子保存打断的 inode）
+node scripts/sync-workflow-repo.mjs bind
+
+# 2. 检查全部 12 组文件与本机真实文件的 inode 实时绑定状态
 node scripts/sync-workflow-repo.mjs status
 
-# 2. 在新电脑切出机器专属分支并预演建链（不落盘）
-node scripts/sync-workflow-repo.mjs link --branch machine/<hostname> --dry-run
+# 3. 在新电脑切出机器专属分支，落盘到本机真实路径并建立反向硬链
+node scripts/sync-workflow-repo.mjs bootstrap --branch machine/<hostname>
 
-# 3. 在新电脑正式建立唯一真源链接（覆盖旧文件前自动备份到 ~/.agents/backups/）
-node scripts/sync-workflow-repo.mjs link --branch machine/<hostname>
-
-# 4. 运行全量环境、链接与公开仓脱敏验收（支持 --json 供 Agent 解析）
+# 4. 运行全量环境、实时镜像与公开仓脱敏验收（支持 --json 供 Agent 解析）
 node scripts/sync-workflow-repo.mjs verify
 ```
 
