@@ -28,7 +28,7 @@ const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, "..");
 const HOME = os.homedir();
 
-const CUSTOM_SKILL_WHITELIST = ["clean-slop", "evaluate-oss"];
+const CUSTOM_SKILL_WHITELIST = ["align-first", "clean-slop", "evaluate-oss"];
 
 const FILE_MAPPINGS = [
   {
@@ -545,6 +545,7 @@ function cmdVerify(opts) {
     "hooks/codex-hooks.json",
     "profiles/paseo-profiles.json",
     "skills/external-skills.json",
+    "skills/align-first/SKILL.md",
     "skills/clean-slop/SKILL.md",
     "skills/evaluate-oss/SKILL.md",
     "skills/evaluate-oss/scripts/score-repo.mjs",
