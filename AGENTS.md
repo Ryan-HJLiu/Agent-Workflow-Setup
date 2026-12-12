@@ -12,7 +12,7 @@
 
 ## 2. 公开仓库安全红线
 - 严禁提交任何账号凭证、API Key、OAuth Token、私钥或机器登录态（如 `logins.json`、`auth.json`、`.paseo/config.json`、`mcp_config.json`、`library.json`）。
-- 严禁提交任何公司内部或私有业务技能。`scripts/sync-workflow-repo.mjs` 仅按白名单映射通用自建技能（当前为 `clean-slop`、`evaluate-oss`）。
+- 严禁提交任何公司内部或私有业务技能。`scripts/sync-workflow-repo.mjs` 仅按白名单映射通用自建技能（当前为 `align-first`、`clean-slop`、`evaluate-oss`）。
 - 严禁在仓库文件中残留本机绝对用户名路径（如 `C:\Users\<name>` 或 `/Users/<name>`），统一使用 `$HOME` 或 `%USERPROFILE%`。
 
 ## 3. 分支与多机器协作策略
