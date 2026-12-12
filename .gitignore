@@ -1,0 +1,14 @@
+.DS_Store
+Thumbs.db
+node_modules/
+*.log
+*.bak
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+logins.json
+auth.json
+library.json
+mcp_config.json

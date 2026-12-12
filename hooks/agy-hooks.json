@@ -1,0 +1,35 @@
+﻿{
+  "deterministic-guard-and-lint": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command|edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"%USERPROFILE%\\.agents\\scripts\\agent-guard-hook.mjs\" agy pre",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"%USERPROFILE%\\.agents\\scripts\\agent-guard-hook.mjs\" agy post",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node \"%USERPROFILE%\\.agents\\scripts\\agent-guard-hook.mjs\" agy stop",
+        "timeout": 30
+      }
+    ]
+  }
+}

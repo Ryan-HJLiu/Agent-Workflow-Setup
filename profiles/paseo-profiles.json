@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "description": "Paseo Host Agent Profiles required by the multi-model pstack orchestration workflow. Configure under Settings -> Host -> Agent profiles.",
+  "profiles": [
+    {
+      "name": "pstack-codex-sol",
+      "provider": "codex",
+      "model": "gpt-6.2-sol",
+      "thinking": "high",
+      "whenToUse": "Feature implementation, refactoring, swarm parallel workers, and no-comments cleanup."
+    },
+    {
+      "name": "pstack-codex-astra",
+      "provider": "codex",
+      "model": "gpt-6.2-astra",
+      "thinking": "xhigh",
+      "whenToUse": "Complex bug-fix, perf-issue, hillclimb optimization, cross-family review of Claude/Gemini code, and strongest judgment tasks."
+    },
+    {
+      "name": "pstack-claude-opus",
+      "provider": "antigravity",
+      "model": "claude-opus-5-5",
+      "thinking": "high",
+      "whenToUse": "Judgment and prose, adversarial /interrogate review of Codex code, /thermos dual review, and cross-family arbitration."
+    },
+    {
+      "name": "pstack-gemini-neon",
+      "provider": "antigravity",
+      "model": "gemini-4-neon",
+      "thinking": "xhigh",
+      "whenToUse": "High-risk dual heterogeneous /interrogate + /thermos review alongside Claude Opus, and Google seat in 3-family /arena competitions."
+    },
+    {
+      "name": "pstack-ui-verify",
+      "provider": "codex",
+      "model": "gpt-6.1-terra",
+      "thinking": "high",
+      "whenToUse": "Frontend UI rendering, real interaction, and visual screenshot verification (Prove It Works)."
+    }
+  ]
+}
