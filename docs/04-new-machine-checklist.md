@@ -63,7 +63,7 @@
 
 - [ ] `node scripts/sync-workflow-repo.mjs status` 显示全部受管镜像文件（当前 13 组）均为 `LINKED`（仓库反向硬链至本机真实唯一真源）
 - [ ] `node scripts/sync-workflow-repo.mjs verify` 返回无 FAIL、无 WARN 项
-- [ ] 当前仓库位于本机专属分支（主工作机为 `main`，其他新电脑为 `machine/<hostname>`）
+- [ ] 当前仓库位于本机专属长期分支 `machine/<hostname>`（所有机器均各自一个分支，`main` 保留为受保护共享基线）
 - [ ] `gh auth status` 显示已登录 GitHub
 - [ ] `~/.agents/scripts/agent-guard-hook.mjs` 与 `workflow-retro.mjs` 存在，且 AGY 与 Codex 的 `hooks.json` 均已指向它们
 - [ ] `~/.gemini/config/GEMINI.md`、`~/.codex/AGENTS.md` 同时包含角色自有区与 Magpie 共享指令区块；`~/.claude/CLAUDE.md` 已就位

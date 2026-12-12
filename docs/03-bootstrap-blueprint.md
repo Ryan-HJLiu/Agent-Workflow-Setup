@@ -6,7 +6,7 @@
 
 ## 执行前硬规则
 
-1. **先切机器专属分支，保护 `main` 基线**：主工作机备份位于 `main` 分支。新电脑克隆仓库后，必须先从 `main` 切出新分支（`machine/<hostname>`），容许多机器环境差异与并行实验迭代。
+1. **每台机器独占 `machine/<hostname>` 长期分支，`main` 为受保护共享基线**：克隆仓库后，必须从 `main` 切出本机专属分支（`machine/<hostname>`）并长期停留在该分支，不在同一台机器上为同一分支再建额外 `git worktree`（Git 不允许同一分支被多个工作区同时检出，且新建 worktree 会破坏硬链同 inode 同步）。
 2. **仓库与用户目录保持同盘**：Windows 建议克隆到 `C:\Agent-Workflow-Setup`（与 `C:\Users\<user>` 同在 C 盘），macOS/Linux 建议克隆到 `~/Agent-Workflow-Setup`，确保免管理员权限建立同盘 HardLink。
 3. **备份优先**：`bootstrap` 落盘到本机真实路径前会自动备份已有文件到 `~/.agents/backups/`，禁止手工删除用户原有配置。
 4. **Hook 写入顺序**：若当前正通过已加载旧 Hook 的 Agent 执行复刻，先运行 `bootstrap --skip-hooks`，最后再落盘 `hooks.json`（或由用户在交互终端运行一次 `bootstrap --only-hooks`）。
@@ -96,14 +96,14 @@ Agent 在此暂停，向用户输出以下精确检查表：
 
 ---
 
-## 日常更新与多分支协作（主机 `main` 与新机 `machine/<hostname>` 一致）
+## 日常更新与多分支协作（所有机器统一遵循）
 
-1. **直接修改本机真实运行文件**（或在 Magpie 界面修改共享指令/技能），不直接把仓库目录当作运行时路径。
+1. **直接修改本机真实运行文件**（或在 Magpie 界面修改共享指令/技能），仓库目录固定停留在 `machine/<hostname>`，不切临时分支、不开额外 `git worktree`。
 2. 准备备份到远端时，在仓库目录运行：
    ```bash
    node scripts/sync-workflow-repo.mjs bind
    node scripts/sync-workflow-repo.mjs verify --repo-only
    git diff --stat
    ```
-3. 确认无敏感信息后提交并推送至对应分支（主机推 `main` 或 PR 合入 `main`；其他机器推 `machine/<hostname>`）。
-4. 跨机同步演进：其他机器拉取主线更新后，若需要用主线更新本机真实文件，先 `git merge origin/main` 再按需执行 `bootstrap`（自动备份旧本机文件并重新 `bind`）；成熟的新机改动经 GitHub PR 回流 `main`。
+3. 确认无敏感信息后直接提交并推送至本机分支 `git push origin machine/<hostname>`（GitHub Actions `verify-repo` 自动执行远端脱敏与结构校验）。
+4. 跨机同步演进：当某台机器的改动成熟需升格为全机通用基线时，在 GitHub 上从 `machine/<hostname>` 向 `main` 发起 PR 合入；其余机器通过 `git fetch origin; git merge origin/main` 吸收更新后按需执行 `bootstrap`（自动备份旧本机文件并重新 `bind`）。
