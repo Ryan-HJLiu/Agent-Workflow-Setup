@@ -5,10 +5,10 @@
 ## 1. 核心架构原则（本机真实文件为唯一真源）
 - **本机真实运行文件是唯一真源（Host-Primary）**：Antigravity、Codex、Claude、Paseo 与 Magpie 在执行任务时始终直接读取各自原生路径下的真实文件。
 - **本仓库目录平时不被任何运行时调用**：仓库中的配置、脚本、Hooks 与技能文件通过同盘硬链接（NTFS HardLink / POSIX HardLink，同一 inode）**反向指向本机真实运行文件**。
-- **变更流向（主工作机 `main` 与其他机器 `machine/<hostname>` 一致）**：
+- **变更流向（所有机器一致，均在各自 `machine/<hostname>` 分支上直接操作）**：
   1. 直接修改本机真实运行文件（或在 Magpie 界面编辑共享指令/技能）；
   2. 仓库内映射文件因共享同一 inode 实时保持同步（若个别桌面软件以原子重命名覆盖原文件导致 inode 变化，运行一次 `bind` 即重新附着）；
-  3. 核对 `git diff` 与脱敏扫描后，提交并推送到远端对应分支。
+  3. 核对 `git diff` 与脱敏扫描后，直接提交并推送到本机所属的 `machine/<hostname>` 分支（不开额外 worktree，不频繁建临时分支）。
 
 ## 2. 公开仓库安全红线
 - 严禁提交任何账号凭证、API Key、OAuth Token、私钥或机器登录态（如 `logins.json`、`auth.json`、`.paseo/config.json`、`mcp_config.json`、`library.json`）。
@@ -16,8 +16,8 @@
 - 严禁在仓库文件中残留本机绝对用户名路径（如 `C:\Users\<name>` 或 `/Users/<name>`），统一使用 `$HOME` 或 `%USERPROFILE%`。
 
 ## 3. 分支与多机器协作策略
-- **`main` 分支**：当前主工作机的完整工作流与底层配置备份。
-- **其他机器独立分支（`machine/<hostname>` 或 `exp/<topic>`）**：在另一台新电脑克隆后，**必须从 `main` 切出新分支**（如 `node scripts/sync-workflow-repo.mjs bootstrap --branch machine/<hostname>`）。新机改动直接改该机真实文件 → 自动镜像到该机分支 → 推送远端；成熟改动经 PR / cherry-pick 回流 `main`，各机可随时 `git merge main` / `git rebase main` 吸收主线更新。
+- **每台机器一个长期分支（`machine/<hostname>`）**：包含当前主工作机（`machine/laptop-hlvk6lr7`）在内的每一台电脑，均固定停留在各自的 `machine/<hostname>` 分支上。同一台机器日常改动直接在本仓库主目录 `commit + push` 到本机分支（不建额外 worktree，避免 Git 同分支互斥与硬链断开），远端 `verify-repo` CI 会对 `machine/**` 自动执行脱敏与结构校验。
+- **`main` 分支（受保护的跨机共享基线）**：由 GitHub Ruleset `protect-main` 保护（禁删、禁强推、要求通过 PR 与 `verify-repo` CI）。当某台机器上的改动验证成熟、需要同步为全机通用基线时，从 `machine/<hostname>` 向 `main` 发起 PR 合入；其他机器可随时 `git fetch origin; git merge origin/main` 吸收主线更新。
 
 ## 4. 日常提交前核验命令
 

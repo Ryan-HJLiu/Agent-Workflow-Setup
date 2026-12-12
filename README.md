@@ -8,12 +8,13 @@
 
 - **本机真实运行文件为唯一真源（Host-Primary）**：Antigravity、Codex、Claude、Paseo、Magpie 始终读取各自原生路径下的真实文件，不改动软件原生习惯。
 - **仓库文件反向硬链映射，实时零错位**：本仓库目录平时不被任何运行时直接调用；仓库内全部托管文件通过硬链接（同一 inode）指向本机真实运行文件（包括 Magpie 技能库中的 `align-first`、`clean-slop`、`evaluate-oss` 与 `instructions.md`，以及双端 `hooks.json`）。修改本机真实文件后，仓库实时同步，直接 `git diff` 即可提交备份到远端。
-- **主机 `main` + 其他机器独立分支**：本机配置归属 `main` 分支；其他电脑切出 `machine/<hostname>` 新分支，容许多机器环境差异与并行实验迭代。
+- **每机一分支 + `main` 作受保护共享基线**：每台电脑（包含当前主工作机）固定停留在各自专属长期分支 `machine/<hostname>`，在仓库目录直接提交推送备份，不额外开 worktree 也不频繁开临时分支；`main` 仅作为受保护的跨机共享基线，成熟改动经 PR 回流 `main`。
 
 ```mermaid
 flowchart LR
-  Host["本机真实运行文件<br/>(唯一真源：GEMINI.md / AGENTS.md /<br/>Magpie library / hooks.json / scripts)"] <-->|同 inode 硬链实时镜像| Repo["本地备份仓<br/>Agent-Workflow-Setup<br/>(平时不被运行时调用)"]
-  Repo -->|main / machine/host 分支| Remote["GitHub 远端备份<br/>Agent-Workflow-Setup"]
+  Host["本机真实运行文件<br/>(唯一真源：GEMINI.md / AGENTS.md /<br/>Magpie library / hooks.json / scripts)"] <-->|同 inode 硬链实时镜像| Repo["本地备份仓<br/>Agent-Workflow-Setup<br/>(固定停留在本机 machine/host 分支)"]
+  Repo -->|直接 push 本机分支| MachineBranch["origin/machine/hostname<br/>(自动跑 verify-repo CI)"]
+  MachineBranch -->|成熟改动经 PR 回流| Main["origin/main<br/>(受 protect-main 保护的共享基线)"]
 ```
 
 ## 新电脑快速开始（交给 AI Agent 执行）

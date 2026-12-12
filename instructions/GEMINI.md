@@ -65,7 +65,7 @@
    - **自动提醒**：若上一步 `workflow-retro.mjs log` 返回 `suggestRetro: true`（同类问题近期重复 ≥2 次，或累计满 10 次任务），在交付简报末尾顺带用一句话提醒用户“是否顺手做一次过程复盘，把高频坑固化进规则/校验器”；
    - **自然语言或定时触发**：每当用户自然表达复盘意图（如“复盘一下最近的任务/项目”“看看最近哪里总返工”“总结改进下开发流程”）或由 Paseo 定时巡检触发时，运行 `node "$HOME/.agents/scripts/workflow-retro.mjs" report` 并结合 `~/.agents/logs/hook-audit.jsonl` 与仓库 `docs/review-memory.md`，针对重复出现 ≥2 次的失败根因或高频人工介入点，提出**改进规则、Lint、Skill 或 Hook 的具体提案或草稿 PR**，经用户审批后落地。
 3. **轻量后台定时任务**：仅将低歧义、结构化任务接入 Paseo `create_schedule` / `create_heartbeat`（如 PR `babysit`、每周过程复盘、依赖/安全巡检、带 `ready-for-agent` 标签的明确 Issue 自动生成 Draft PR）。
-4. **跨机配置备份纪律（`Agent-Workflow-Setup` Host-Primary 镜像）**：本机真实运行文件是唯一真源，`C:\Agent-Workflow-Setup` 中的文件仅通过硬链接反向指向本机真实文件用于实时镜像与 Git 备份（主工作机归属 `main` 分支，其他机器的差异化改动建 `machine/<hostname>` 新分支）。每次修改本机工作流配置、自建技能、Hooks 或脚本后，运行 `node "C:/Agent-Workflow-Setup/scripts/sync-workflow-repo.mjs" bind` 与 `verify --repo-only` 确认全部受管镜像均为同 inode 且脱敏通过，核对 `git diff` 后提交并推送至对应分支。
+4. **跨机配置备份纪律（`Agent-Workflow-Setup` Host-Primary 镜像）**：本机真实运行文件是唯一真源，`C:\Agent-Workflow-Setup` 中的文件仅通过硬链接反向指向本机真实文件用于实时镜像与 Git 备份；每台机器长期停留在专属分支 `machine/<hostname>`（当前主机为 `machine/laptop-hlvk6lr7`）直接在仓库目录提交推送，不额外建 worktree，`main` 仅作为受保护的跨机共享基线（成熟改动经 PR 合入）。每次修改本机工作流配置、自建技能、Hooks 或脚本后，运行 `node "C:/Agent-Workflow-Setup/scripts/sync-workflow-repo.mjs" bind` 与 `verify --repo-only` 确认全部受管镜像均为同 inode 且脱敏通过，核对 `git diff` 后直接提交并推送至本机 `machine/<hostname>` 分支。
 
 <!-- magpie:begin · written by magpie from its Library -->
 ## 1. 沟通、写作与自明性
