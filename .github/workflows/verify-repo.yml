@@ -1,0 +1,21 @@
+name: verify-repo
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, "machine/**", "exp/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify-repo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Verify repo structure and public safety scan
+        run: node scripts/sync-workflow-repo.mjs verify --repo-only
