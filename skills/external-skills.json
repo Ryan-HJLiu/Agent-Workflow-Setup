@@ -39,6 +39,12 @@
   ],
   "inRepoCustomSkills": [
     {
+      "name": "align-first",
+      "path": "skills/align-first",
+      "targets": ["agy", "antigravity", "codex", "cursor", "pi", "claude"],
+      "description": "Pause before acting, restate goals and underlying problem in own words, surface assumptions and open questions as a complement to grill-me."
+    },
+    {
       "name": "clean-slop",
       "path": "skills/clean-slop",
       "targets": ["agy", "antigravity", "codex", "cursor", "pi", "claude"],
