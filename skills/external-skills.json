@@ -39,6 +39,12 @@
   ],
   "inRepoCustomSkills": [
     {
+      "name": "agent-ready-codebase",
+      "path": "skills/agent-ready-codebase",
+      "targets": ["agy", "antigravity", "codex", "cursor", "claude"],
+      "description": "Audit repository Agent-Readiness across Factory AI 9 pillars x 5 maturity levels and remediate missing engineering infrastructure."
+    },
+    {
       "name": "align-first",
       "path": "skills/align-first",
       "targets": ["agy", "antigravity", "codex", "cursor", "pi", "claude"],
@@ -73,12 +79,6 @@
       ],
       "targets": ["agy", "antigravity", "codex", "cursor"],
       "installHint": "Import Matt Pocock's public skills repository in Magpie Library (or clone into ~/.codex/skills and enable selectively in Magpie). Enable only the upstream alignment subset for Antigravity to avoid context bloat and collisions with pstack."
-    },
-    {
-      "group": "agent-ready-codebase",
-      "skills": ["agent-ready-codebase"],
-      "targets": ["agy", "antigravity", "codex", "cursor"],
-      "installHint": "Install into ~/.agents/skills/agent-ready-codebase or import via Magpie Library."
     }
   ]
 }

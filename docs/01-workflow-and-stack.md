@@ -6,22 +6,24 @@
 
 ```mermaid
 flowchart TD
-  U["用户（唯一交互入口：顶层 AGY 会话）"] --> S1["阶段一：需求对齐（Matt Pocock 套件）<br/>grill-with-docs -> to-spec -> 人类闸门 1"]
+  U["用户（唯一交互入口：顶层 AGY 会话）"] --> S0["阶段零：仓库接入摸底<br/>agent-ready-codebase -> 补齐基础设施与 Linter"]
+  S0 --> S1["阶段一：需求对齐与技术选型<br/>align-first -> evaluate-oss -> grill-with-docs -> to-spec -> 人类闸门 1"]
   S1 --> S2["阶段二：跨模型开发（Paseo Worktree + poteto-mode）<br/>codex-sol / codex-astra / ui-verify / arena"]
-  S2 --> S3["阶段三：风险分流与异构对抗审查<br/>claude-opus + gemini-neon + 3 维评分 -> 人类闸门 2/3"]
+  S2 --> S3["阶段三：风险分流审查与深度去 Slop<br/>/deslop + claude-opus + gemini-neon + clean-slop -> 人类闸门 2/3"]
   S3 --> S4["阶段四：Merge-ready PR 交付与复盘进化<br/>workflow-retro.mjs -> run-history.jsonl"]
   H["确定性安全与 Lint 守卫<br/>agent-guard-hook.mjs（AGY + Codex 双端）"] -.-> S2 & S3
   M["Magpie 资源库<br/>共享指令 + 技能库 + Skill 路由 + MCP"] -.-> U & S2 & S3
 ```
 
-## 2. 四阶段工作流职责
+## 2. 五阶段工作流职责与 4 个自建 Skill 分工
 
 | 阶段 | 执行主体 | 核心动作 | 门禁与产物 |
 | :--- | :--- | :--- | :--- |
-| 阶段一：需求模糊期 | 顶层 AGY 主控 | 运行 `grill-with-docs` 对齐边界、状态机与 Non-Goals；运行 `to-spec` 落盘到 `docs/specs/YYYY-MM-DD-<slug>.md`；超大需求用 `to-tickets` 切片 | 严禁改业务代码；**人类闸门 1**：等待用户显式批准 Spec |
-| 阶段二：开发执行期 | AGY 调度 → Paseo Worker | 读取 `poteto-mode/SKILL.md`；用 Paseo `create_workspace(isolation: "worktree")` 建隔离工作树；按任务类型派发对应模型 Profile，`notifyOnFinish: true` 等待唤醒 | 严禁嵌套 `git worktree`；新仓库先初始化确定性 Linter；完成前须提供真实运行输出 |
-| 阶段三：对抗审查期 | AGY 主控 + 异构家族审查者 | 按变更风险分级（Trivial ≤15 行自核 / Standard ≤150 行单异构审 / High-Risk >150 行或核心路径双异构审 + `/thermos`）；强制输出 `task-compliance`、`behavior-proof`、`test-quality` 3 项评分 | `task-compliance` 仅 `1.0` 放行；无歧义缺陷最多 2 轮静默打回；**人类闸门 2** 裁决产品二义性；**人类闸门 3** 保留最终合并权（严禁自动 Merge） |
-| 阶段四：记录与复盘 | AGY 主控 + `workflow-retro.mjs` | 每次交付追加 1 行结果记录到 `~/.agents/logs/run-history.jsonl`；同类坑 ≥2 次或满 10 次任务提醒复盘；聚合 `hook-audit.jsonl` 与 `docs/review-memory.md` 推动规则/Lint/Hook 进化 | 变更全局配置后同步回写 `Agent-Workflow-Setup` 仓库 |
+| 阶段零：仓库接入摸底 | 顶层 AGY 主控 | 新仓库首次接入或存量老仓大改前，运行 `agent-ready-codebase` 体检 9 支柱 × 5 级成熟度，补齐 `AGENTS.md`、`.env.example`、单行测试/构建、确定性 Linter 与 `docs/specs/` | 确保全局 Lint Hooks 开箱激活，校验闭环可用 |
+| 阶段一：需求对齐与选型 | 顶层 AGY 主控 | 小需求先跑 1 轮 `align-first` 极速校偏；模糊/跨模块需求经 `align-first` 后进 `grill-with-docs` 深挖边界；凡引入新开源库/框架强制跑 `evaluate-oss` 排雷；`to-spec` 落盘到 `docs/specs/YYYY-MM-DD-<slug>.md` | 严禁改业务代码；**人类闸门 1**：等待用户显式批准 Spec |
+| 阶段二：开发执行期 | AGY 调度 → Paseo Worker | 读取 `poteto-mode/SKILL.md`；用 Paseo `create_workspace(isolation: "worktree")` 建隔离工作树；按任务类型派发对应模型 Profile，`notifyOnFinish: true` 等待唤醒（新增第三方开源依赖同样经 `evaluate-oss` 把关） | 严禁嵌套 `git worktree`；新仓库先初始化确定性 Linter；完成前须提供真实运行输出 |
+| 阶段三：对抗审查与清理 | AGY 主控 + 异构家族审查者 | 日常中小 PR：风险分级 `/interrogate`（Trivial / Standard / High-Risk）+ `pstack` 原生 `/deslop` + 3 维评分（`task-compliance`、`behavior-proof`、`test-quality`）；大需求收尾 / 合分支 / 发版前：叠加 `clean-slop`（三态诊断 → 人类审批 → 逐条零回归重构） | `task-compliance` 仅 `1.0` 放行；无歧义缺陷最多 2 轮静默打回；**人类闸门 2** 裁决产品二义性；**人类闸门 3** 保留最终合并权（严禁自动 Merge） |
+| 阶段四：记录与复盘 | AGY 主控 + `workflow-retro.mjs` | 每次交付追加 1 行结果记录到 `~/.agents/logs/run-history.jsonl`；同类坑 ≥2 次或满 10 次任务提醒复盘；聚合 `hook-audit.jsonl` 与 `docs/review-memory.md` 推动规则/Lint/Hook 进化 | 变更全局配置后同步回写 `Agent-Workflow-Setup` 对应机器分支 |
 
 ## 3. 多模型角色映射（Paseo Profiles）
 
