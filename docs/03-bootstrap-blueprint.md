@@ -60,7 +60,7 @@
    ```bash
    node scripts/sync-workflow-repo.mjs status
    ```
-   确认全部受管镜像文件（当前 13 组）显示 `LINKED`。
+   确认全部受管镜像文件（当前 16 组）显示 `LINKED`。
 
 ---
 
@@ -74,8 +74,8 @@ Agent 在此暂停，向用户输出以下精确检查表：
    - **资源库 / 指令**：打开「默认」确认内容已与 `~/.config/magpie/library/instructions.md` 一致，开启 Codex、Antigravity、Cursor、OpenCode、Pi、omp 开关。
    - **资源库 / 技能**：
      - 确认高级设置：`Skill 路由 = 开`、`启用方式 = 符号链接`、`存放位置 = 各 Agent 自己的目录`、`同名冲突 = 每次询问`。
-     - 确认 `align-first`、`clean-slop`、`evaluate-oss` 已在 Magpie 技能库并勾选目标 Agent。
-     - 按 [skills/external-skills.json](../skills/external-skills.json) 导入外部公开技能（Matt Pocock 套件、`agent-ready-codebase`），仅向 Antigravity 勾选高频通用子集。
+     - 确认 `agent-ready-codebase`、`align-first`、`clean-slop`、`evaluate-oss` 已在 Magpie 技能库（或 `~/.agents/skills/`）并勾选目标 Agent。
+     - 按 [skills/external-skills.json](../skills/external-skills.json) 导入外部公开技能（Matt Pocock 套件），仅向 Antigravity 勾选高频通用子集。
      - 对底部 6 个 `paseo*` 冲突项点击「保留 Agent 自己的」，不移入 Magpie 托管。
    - **资源库 / MCP**：开启 `magpie-artifacts` 与 `magpie-memory`。
 
@@ -83,7 +83,7 @@ Agent 在此暂停，向用户输出以下精确检查表：
 
 ## Phase 5：重附着硬链、全量验收与推送本机分支（Agent 自动执行）
 
-1. Magpie 初始化保存后，执行一次 `bind` 确保全部受管仓库文件（当前 13 组）均紧贴本机最新 inode，再跑全量验收：
+1. Magpie 初始化保存后，执行一次 `bind` 确保全部受管仓库文件（当前 16 组）均紧贴本机最新 inode，再跑全量验收：
    ```bash
    node scripts/sync-workflow-repo.mjs bind
    node scripts/sync-workflow-repo.mjs verify

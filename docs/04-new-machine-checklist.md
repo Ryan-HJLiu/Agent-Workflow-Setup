@@ -48,10 +48,9 @@
 
 ### 4.2 技能库（`资源库 / 技能`）
 - **高级选项**：`Skill 路由 = 开`、`启用方式 = 符号链接`、`存放位置 = 各 Agent 自己的目录`、`AGENT 自带同名技能时 = 每次询问`、`自动更新 = 开`。
-- **仓库自带通用技能**：由 Magpie 正常托管于本机 `~/.config/magpie/library/skills/`（`align-first`、`clean-slop`、`evaluate-oss`），仓库侧通过 `bind` 反向硬链镜像备份；启用给 `Antigravity`、`Codex`、`Cursor`、`Pi`。
+- **仓库自带通用技能**：由 Magpie（或 `~/.agents/skills/`）正常托管（`agent-ready-codebase`、`align-first`、`clean-slop`、`evaluate-oss`），仓库侧通过 `bind` 反向硬链镜像备份；启用给 `Antigravity`、`Codex`、`Cursor`、`Pi`。
 - **外部公开技能**（详见 [skills/external-skills.json](../skills/external-skills.json)）：
   - Matt Pocock 套件：`grill-me`、`grill-with-docs`、`grilling`、`domain-modeling`、`codebase-design`、`to-spec`、`to-tickets`、`handoff`、`setup-matt-pocock-skills`。
-  - `agent-ready-codebase`。
 - **禁止托管项**：6 个 `paseo*` 技能在底部冲突提示中选择「保留 Agent 自己的」，不点击「交给 magpie 管理」。
 
 ### 4.3 MCP（`资源库 / MCP`）
@@ -61,7 +60,7 @@
 
 全部通过即表示新电脑复刻完成：
 
-- [ ] `node scripts/sync-workflow-repo.mjs status` 显示全部受管镜像文件（当前 13 组）均为 `LINKED`（仓库反向硬链至本机真实唯一真源）
+- [ ] `node scripts/sync-workflow-repo.mjs status` 显示全部受管镜像文件（当前 16 组）均为 `LINKED`（仓库反向硬链至本机真实唯一真源）
 - [ ] `node scripts/sync-workflow-repo.mjs verify` 返回无 FAIL、无 WARN 项
 - [ ] 当前仓库位于本机专属长期分支 `machine/<hostname>`（所有机器均各自一个分支，`main` 保留为受保护共享基线）
 - [ ] `gh auth status` 显示已登录 GitHub
