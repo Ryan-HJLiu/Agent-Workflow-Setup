@@ -14,12 +14,17 @@
    - **模糊、跨模块或高风险需求**：先用 `align-first` 校验大方向，再进入 `grill-with-docs`（内部联动 `grilling` + `domain-modeling`）结合代码库与 `GLOSSARY.md` / ADR，用编号短问或 `ask_question` 结构化多选逐条追问，直到边界条件、状态机、异常分支和不做范围全部对齐。
    - 非代码/纯通用方案讨论可用 `grill-me`；新仓库首次使用上游技能前，提醒或执行一次 `setup-matt-pocock-skills`（默认推荐本地 `docs/specs/` 落盘）。
 2. **开源选型排雷（`evaluate-oss`）**：凡 Spec、架构方案或开发实现涉及引入新的开源库、框架或自托管工具时，强制先运行 `evaluate-oss` 执行 6 维量化评估与排雷，过滤刷星与弃坑仓库后再拍板。
-3. 对齐后，**运行 `to-spec`** 将结论综合落盘到 `docs/specs/YYYY-MM-DD-<slug>.md`（或仓库配置路径），并确保包含以下 4 块供下游 `pstack` 直接消费：
+3. **按风险分级的多 Agent 独立出方案与对比融合（`to-spec` 前置，只读不改业务代码）**：
+   - **Low / 常规明确需求**：由主控 AGY 单 Agent 直接完成方案整理并进入 `to-spec`；
+   - **Medium / 中复杂度方案校核**：调用 `paseo-advisor` 拉起 1 个异构模型（默认 `pstack-claude-opus`；需强工程推理校核时可选 `pstack-codex-astra`）做只读独立第二意见挑刺；
+   - **High / 高风险、跨模块或核心架构选型**：调用 `paseo-committee` 或设计态 `arena`（严格只读代码库、仅输出设计方案与接口契约、禁止修改业务代码），并行拉起异构高推理模型（`pstack-claude-opus` + `pstack-codex-astra`，必要时叠加 `pstack-gemini-neon`）各自独立出方案；主控 AGY 按 `principle-laziness-protocol` 与 `principle-minimize-reader-load` 逐维度对比，选定最简洁基准方案并择优嫁接其他方案中的实质优点后合入最终 Spec；
+   - **多方案融合去噪纪律（重点防范 Codex / GPT 常见偏差）**：严禁照单全收 Codex / GPT 输出的设计细节，融合前必须由主控 AGY 结合真实代码库逐项核验并剔除 4 类典型噪音：① **防御性冗余**（对内部已受控状态堆砌多余的兜底分支、重复校验、空判与兼容层）；② **过度设计**（为未发生的假想需求提前引入 Factory/Strategy/Plugin/事件总线/过度配置）；③ **脱离源码的细节臆测**（未核对真实代码即假定接口签名、类型或行为，必须查实具体文件行号后方可采纳）；④ **越界扩张**（超出 Goals 或触碰 Non-Goals 的顺手重构建议直接丢弃）。
+4. 对齐后，**运行 `to-spec`** 将结论综合落盘到 `docs/specs/YYYY-MM-DD-<slug>.md`（或仓库配置路径），并确保包含以下 4 块供下游 `pstack` 直接消费：
    - **Problem & Goals**：核心问题与目标
    - **Non-Goals & Blast Radius**：明确禁止改动范围（作为 `principle-laziness-protocol` 硬边界）
    - **Module Boundaries & Testing Seams**：模块边界、契约与测试接缝
    - **Verification & Acceptance Criteria**：可执行的验收命令、测试断言、API/日志行为或 UI 核验项（作为 `principle-prove-it-works` 合格线）
-4. **【人类闸门 1：审批 Spec】**落盘后在聊天中输出一份紧凑的 Markdown 核对摘要，**必须等待用户显式回复批准**后才允许进入阶段二；严禁凭“自信度高”或推测默认同意擅自派单实现。
+5. **【人类闸门 1：审批 Spec】**落盘后在聊天中输出一份紧凑的 Markdown 核对摘要，**必须等待用户显式回复批准**后才允许进入阶段二；严禁凭“自信度高”或推测默认同意擅自派单实现。
    - 若单个 Spec 跨多天/多模块过大，先建议用 `to-tickets` 拆成垂直切片，或由 `poteto-mode` 的 `orchestrate` 剧本推进。
 
 ## 4. 阶段二：开发执行期（AGY 切入 `poteto-mode` 并按角色调度 Paseo）
