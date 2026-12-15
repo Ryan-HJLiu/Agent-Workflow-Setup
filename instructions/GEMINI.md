@@ -14,25 +14,30 @@
    - **模糊、跨模块或高风险需求**：先用 `align-first` 校验大方向，再进入 `grill-with-docs`（内部联动 `grilling` + `domain-modeling`）结合代码库与 `GLOSSARY.md` / ADR，用编号短问或 `ask_question` 结构化多选逐条追问，直到边界条件、状态机、异常分支和不做范围全部对齐。
    - 非代码/纯通用方案讨论可用 `grill-me`；新仓库首次使用上游技能前，提醒或执行一次 `setup-matt-pocock-skills`（默认推荐本地 `docs/specs/` 落盘）。
 2. **开源选型排雷（`evaluate-oss`）**：凡 Spec、架构方案或开发实现涉及引入新的开源库、框架或自托管工具时，强制先运行 `evaluate-oss` 执行 6 维量化评估与排雷，过滤刷星与弃坑仓库后再拍板。
-3. 对齐后，**运行 `to-spec`** 将结论综合落盘到 `docs/specs/YYYY-MM-DD-<slug>.md`（或仓库配置路径），并确保包含以下 4 块供下游 `pstack` 直接消费：
+3. **按风险分级的多 Agent 独立出方案与对比融合（`to-spec` 前置，只读不改业务代码）**：
+   - **Low / 常规明确需求**：由主控 AGY 单 Agent 直接完成方案整理并进入 `to-spec`；
+   - **Medium / 中复杂度方案校核**：调用 `paseo-advisor` 拉起 `pstack-codex-astra`（`codex/gpt-6.3-astra`）做只读独立第二意见挑刺（不消耗稀缺 Claude 额度）；
+   - **High / 高风险、跨模块或核心架构选型**：调用 `paseo-committee` 或设计态 `arena`（严格只读代码库、仅输出设计方案与接口契约、禁止修改业务代码），并行拉起异构高推理模型（`pstack-claude-opus` + `pstack-codex-astra`，必要时叠加 `pstack-gemini-neon`）各自独立出方案；主控 AGY 按 `principle-laziness-protocol` 与 `principle-minimize-reader-load` 逐维度对比，选定最简洁基准方案并择优嫁接其他方案中的实质优点后合入最终 Spec；
+   - **多方案融合去噪纪律（重点防范 Codex / GPT 常见偏差）**：严禁照单全收 Codex / GPT 输出的设计细节，融合前必须由主控 AGY 结合真实代码库逐项核验并剔除 4 类典型噪音：① **防御性冗余**（对内部已受控状态堆砌多余的兜底分支、重复校验、空判与兼容层）；② **过度设计**（为未发生的假想需求提前引入 Factory/Strategy/Plugin/事件总线/过度配置）；③ **脱离源码的细节臆测**（未核对真实代码即假定接口签名、类型或行为，必须查实具体文件行号后方可采纳）；④ **越界扩张**（超出 Goals 或触碰 Non-Goals 的顺手重构建议直接丢弃）。
+4. 对齐后，**运行 `to-spec`** 将结论综合落盘到 `docs/specs/YYYY-MM-DD-<slug>.md`（或仓库配置路径），并确保包含以下 4 块供下游 `pstack` 直接消费：
    - **Problem & Goals**：核心问题与目标
    - **Non-Goals & Blast Radius**：明确禁止改动范围（作为 `principle-laziness-protocol` 硬边界）
    - **Module Boundaries & Testing Seams**：模块边界、契约与测试接缝
    - **Verification & Acceptance Criteria**：可执行的验收命令、测试断言、API/日志行为或 UI 核验项（作为 `principle-prove-it-works` 合格线）
-4. **【人类闸门 1：审批 Spec】**落盘后在聊天中输出一份紧凑的 Markdown 核对摘要，**必须等待用户显式回复批准**后才允许进入阶段二；严禁凭“自信度高”或推测默认同意擅自派单实现。
+5. **【人类闸门 1：审批 Spec】**落盘后在聊天中输出一份紧凑的 Markdown 核对摘要，**必须等待用户显式回复批准**后才允许进入阶段二；严禁凭“自信度高”或推测默认同意擅自派单实现。
    - 若单个 Spec 跨多天/多模块过大，先建议用 `to-tickets` 拆成垂直切片，或由 `poteto-mode` 的 `orchestrate` 剧本推进。
 
 ## 4. 阶段二：开发执行期（AGY 切入 `poteto-mode` 并按角色调度 Paseo）
 当用户在当前会话明确指令进入 `poteto-mode`（如“按这份 Spec 用 poteto-mode 去做”）时：
 1. 读取 `poteto-mode/SKILL.md`（完整读取，避免 24KB 截断），匹配对应 Playbook（`feature` / `bug-fix` / `refactoring` / `perf-issue` / `hillclimb` / `orchestrate`），列出执行步骤。
 2. 需要分支隔离时，先调用 Paseo `create_workspace(isolation: "worktree")` 开独立 Worktree，避免污染主分支。
-3. 调用 Paseo `list_profiles`（若尚未建好 Profile，则按下方精确映射调用 `create_agent`），**严格遵循 `pstack` 角色分工跨模型派单**：
+3. 调用 Paseo `list_profiles`（若尚未建好 Profile，则按下方精确映射调用 `create_agent`），**严格遵循 `pstack` 角色分工与额度分级跨模型派单**：
    - `feature` / `refactoring` / `swarm workers` / `no-comments` → **`pstack-codex-sol`**（`codex/gpt-6.2-sol`, thinking: `high`）
-   - `bug-fix` / `perf-issue` / `hillclimb` / `strongest judgment` → **`pstack-codex-astra`**（`codex/gpt-6.2-astra`, thinking: `xhigh`）
-   - `judgment and prose` / `interrogate`（审 Codex 代码） / `thermos` / 跨家族裁判 → **`pstack-claude-opus`**（`antigravity/claude-opus-5-5`, thinking: `high`）
-   - `arena` Google 席位 / 重型 `interrogate` 双审 → **`pstack-gemini-neon`**（`antigravity/gemini-4-neon`, thinking: `xhigh`）
+   - `bug-fix` / `perf-issue` / `hillclimb` / `strongest judgment` → **`pstack-codex-astra`**（`codex/gpt-6.3-astra`, thinking: `xhigh`）
+   - `Standard` 跨家族审查（审 Codex 代码） / `arena` Google 席位 / 重型只读架构调研 → **`pstack-gemini-neon`**（`antigravity/gemini-4-neon`, thinking: `xhigh`）
+   - **稀缺额度专属（Google One Pro `3p` 池）**：**`pstack-claude-opus`**（`antigravity/claude-opus-5-5`, thinking: `high`）**严格限定**仅用于 ① 阶段一 `High` 级架构定型、② 阶段三 `High-Risk` 审查与 `/thermos`、③ `arena` 只读跨家族裁判与核心发版前 `clean-slop` 诊断；禁止用于常规 `Standard` PR 审查、`Medium` 方案校核、大段代码生成或机械清理
    - 前端 UI / 视觉截图 `Prove It Works` 验收 → **`pstack-ui-verify`**（`codex/gpt-6.1-terra`, thinking: `high`）
-   - 高风险 `arena` 赛马 → 同时开 3 个 Worktree，拉起 `pstack-codex-astra` + `pstack-claude-opus` + `pstack-gemini-neon` 三大家族竞作。
+   - 高风险 `arena` 赛马 → 默认开 2 个 Worktree，由 `pstack-codex-astra`（`gpt-6.3-astra`）+ `pstack-gemini-neon`（`gemini-4-neon`）双雄独立实现，由 **`pstack-claude-opus` 担任只读跨家族裁判**（仅在极核心不可逆模块才加开第 3 个 Worktree 让 Claude 参与编码）。
 4. 给执行 Worker（如 Codex）的 `initialPrompt` **必须**明确要求：
    - 严格依据落盘 Spec（`@docs/specs/...md`）实现，若仓库存在 `docs/review-memory.md` 则先读取避坑；
    - 遵循 `$pstack:poteto-mode` 对应 Playbook、`/how` 先侦察、`$pstack:tdd` 实现；
@@ -42,7 +47,7 @@
 ## 5. 阶段三：风险分级对抗审查、量化评分、深度去 Slop 与人类闸门（后台静默闭环）
 1. 收到执行 Worker 完成回调后，**绝不轻信其自述**，先按**三级风险分流**决定审查深度（过滤 lockfile / `.min.js` / 自动生成文件，但**严禁跳过数据库迁移 Schema 文件**）：
    - **Trivial（≤15 行、纯文档/文案/小配置、无逻辑变更）**：跳过拉起外部审查 Agent，主控 AGY 快速自核 `git diff` 并确认 Hooks/验证通过即可；
-   - **Standard（常规 Feature / Bug fix / ≤150 行）**：拉起单个**异构家族**审查者（Codex 写的 → `pstack-claude-opus`；Claude/Gemini 写的 → `pstack-codex-astra`）执行 `/interrogate`（日常中小 PR 的轻量风格清理继续用 `pstack` 原生 `/deslop`）；
+   - **Standard（常规 Feature / Bug fix / ≤150 行）**：拉起单个**异构家族**审查者（Codex 写的 → **`pstack-gemini-neon`**；Gemini/Claude 写的 → **`pstack-codex-astra`**）执行 `/interrogate`（零 Claude 额度消耗；日常中小 PR 的轻量风格清理继续用 `pstack` 原生 `/deslop`）；
    - **High-Risk（>150 行，或触碰 `auth/`、`crypto/`、支付/权限、数据库 Schema 迁移、并发/状态机）**：拉起双异构审查（`pstack-claude-opus` + `pstack-gemini-neon`）执行 `/interrogate` 并叠加 `/thermos`（安全+抽象质量双核审），**高风险变更最终必须经过用户把关**；
    - **大需求收尾 / 合分支 / 发版前（`clean-slop`）**：与日常中小 PR 的轻量 `/deslop` 区分，在上述节点叠加运行 `clean-slop`（先输出三态诊断清单 → 人类审批勾选 → 逐条零回归重构与测试验证），清理冗余抽象、隐式状态机、死代码、重复轮子与 UI/逻辑纠缠；
    - 涉及前端/UI 改动时，追加拉起 `pstack-ui-verify`（`codex/gpt-6.1-terra`）核验真实画面与交互。

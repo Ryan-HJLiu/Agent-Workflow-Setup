@@ -30,15 +30,15 @@
 
 ## 3. Paseo Profiles 清单（`Settings -> Host -> Agent profiles`）
 
-数据源：[profiles/paseo-profiles.json](../profiles/paseo-profiles.json)
+数据源（含精确 `notes` 与 Antigravity 防递归 `systemPrompt`）：[profiles/paseo-profiles.json](../profiles/paseo-profiles.json)
 
-| Profile 名称 | Provider | Model | Thinking | When to use |
-| :--- | :--- | :--- | :--- | :--- |
-| `pstack-codex-sol` | `codex` | `gpt-6.2-sol` | `high` | feature / refactoring / swarm workers / no-comments |
-| `pstack-codex-astra` | `codex` | `gpt-6.2-astra` | `xhigh` | bug-fix / perf-issue / hillclimb / strongest judgment / 审 Claude 与 Gemini 代码 |
-| `pstack-claude-opus` | `antigravity` | `claude-opus-5-5` | `high` | judgment and prose / `/interrogate` 审 Codex 代码 / `/thermos` / 跨家族裁判 |
-| `pstack-gemini-neon` | `antigravity` | `gemini-4-neon` | `xhigh` | 高风险双异构审查 / `/arena` Google 席位 |
-| `pstack-ui-verify` | `codex` | `gpt-6.1-terra` | `high` | 前端 UI 与视觉截图 `Prove It Works` 验收 |
+| Profile 名称 | Provider | Model | Mode | Thinking | 适用场景（Notes 摘要） |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `pstack-codex-sol` | `codex` | `gpt-6.2-sol` | `full-access` | `high` | feature / refactoring / swarm workers / no-comments |
+| `pstack-codex-astra` | `codex` | `gpt-6.3-astra` | `full-access` | `xhigh` | bug-fix / perf-issue / hillclimb / strongest judgment / 阶段一 Medium 校核 / OpenAI 席位 |
+| `pstack-claude-opus` | `antigravity` | `claude-opus-5-5` | `auto` | `high` | **稀缺额度专属**：仅用于阶段一 High 架构、阶段三 High-Risk `/interrogate` 与 `/thermos`、`arena` 只读裁判、发版前 `clean-slop` 诊断（须填入防递归 `systemPrompt`） |
+| `pstack-gemini-neon` | `antigravity` | `gemini-4-neon` | `auto` | `xhigh` | `Standard` 审 Codex 代码默认主力、`arena` Google 席位、`High-Risk` 双审、重型只读调研（须填入防递归 `systemPrompt`） |
+| `pstack-ui-verify` | `codex` | `gpt-6.1-terra` | `auto-review` | `high` | 前端 UI 与视觉截图 `Prove It Works` 验收 |
 
 ## 4. Magpie 资源库配置清单
 

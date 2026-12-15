@@ -69,7 +69,7 @@
 Agent 在此暂停，向用户输出以下精确检查表：
 
 1. **Paseo Desktop（`Settings -> Host -> Agent profiles`）**：
-   - 对照 [profiles/paseo-profiles.json](../profiles/paseo-profiles.json) 创建 5 个 Profile：`pstack-codex-sol`、`pstack-codex-astra`、`pstack-claude-opus`、`pstack-gemini-neon`、`pstack-ui-verify`。
+   - 严格对照 [profiles/paseo-profiles.json](../profiles/paseo-profiles.json) 创建 5 个 Profile：`pstack-codex-sol`、`pstack-codex-astra`（`gpt-6.3-astra`）、`pstack-claude-opus`（稀缺额度约束 + 防递归 `systemPrompt`）、`pstack-gemini-neon`（`Standard` 跨家族审 Codex 主力 + 防递归 `systemPrompt`）、`pstack-ui-verify`，确保 `Mode`、`Thinking`、`Notes` 与 `System prompt` 逐项一致。
 2. **Magpie Desktop**：
    - **资源库 / 指令**：打开「默认」确认内容已与 `~/.config/magpie/library/instructions.md` 一致，开启 Codex、Antigravity、Cursor、OpenCode、Pi、omp 开关。
    - **资源库 / 技能**：

@@ -5,16 +5,16 @@
 
 ## pstack model configuration
 feature, refactoring: gpt-6.2-sol @high
-bug-fix: gpt-6.2-astra @xhigh
-perf-issue: gpt-6.2-astra @xhigh
-hillclimb: gpt-6.2-astra @xhigh
-judgment and prose: gpt-6.2-astra @high
-strongest judgment: gpt-6.2-astra @xhigh
-arena runners: gpt-6.2-astra @xhigh, gpt-6.2-sol @high, gpt-6.1-terra @high
-arena cross-judge pool: gpt-6.2-astra @xhigh, gpt-6.1-terra @high
+bug-fix: gpt-6.3-astra @xhigh
+perf-issue: gpt-6.3-astra @xhigh
+hillclimb: gpt-6.3-astra @xhigh
+judgment and prose: gpt-6.3-astra @high
+strongest judgment: gpt-6.3-astra @xhigh
+arena runners: gpt-6.3-astra @xhigh, gpt-6.2-sol @high, gpt-6.1-terra @high
+arena cross-judge pool: gpt-6.3-astra @xhigh, gpt-6.1-terra @high
 swarm workers: gpt-6.2-sol @high
-interrogate reviewers: gpt-6.2-astra @xhigh, gpt-6.2-sol @high, gpt-6.1-terra @high, gpt-6-luna @high
-thermos reviewers: gpt-6.2-astra @xhigh
+interrogate reviewers: gpt-6.3-astra @xhigh, gpt-6.2-sol @high, gpt-6.1-terra @high, gpt-6-luna @high
+thermos reviewers: gpt-6.3-astra @xhigh
 no-comments reviewer: gpt-6.2-sol @medium
 
 default effort: high
